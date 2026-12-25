@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人商業模式規劃懶人包｜AI 啟動指令生成器</title>
+  <meta name="description" content="輸入目前已知的商業目標與資源現況，一鍵產生專屬 AI Prompt，複製貼給 ChatGPT、Claude、Gemini、Muse 等 AI Agent 即可接力完成年度商業模式企劃書。資料僅存瀏覽器本機，安心規劃。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top brand bar echoing the PDF identity -->
+  <div class="top-accent-bar" aria-hidden="true">
+    <span class="bar-navy"></span>
+    <span class="bar-gold"></span>
+  </div>
+
+  <!-- Hero Section -->
+  <header class="hero no-print">
+    <div class="container">
+      <div class="hero-top-row">
+        <span class="eyebrow">個人商業模式規劃懶人包 ・ 互動式 AI 啟動器</span>
+        <span class="privacy-pill" title="本工具純前端運作，所有資料僅儲存在你的瀏覽器 localStorage，不會上傳至任何伺服器。">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          資料僅存本機・不上傳伺服器
+        </span>
+      </div>
+
+      <h1 class="hero-title">填好你的現況，一鍵產生專屬 AI 規劃指令</h1>
+      <p class="hero-desc">
+        不用一次寫完整份企劃書。只要填入你目前知道的資訊（沒想法或沒數字就留白，系統自動標「<strong>待補</strong>」），
+        即可產生一段結構化 <strong>Prompt</strong>，複製貼到你慣用的 AI Agent（ChatGPT、Claude、Gemini、Muse 等），
+        AI 就會依照《三階段盤點法》分批陪你完成年度商業模式企劃書。
+      </p>
+
+      <!-- 5-Step Flow Strip -->
+      <div class="flow-strip" aria-label="使用流程">
+        <span class="flow-pill"><span class="flow-num">1</span>填寫已知資訊</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-pill"><span class="flow-num">2</span>產生專屬指令</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-pill"><span class="flow-num">3</span>貼給 AI 分批完成</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-pill"><span class="flow-num">4</span>確認賽道與試算</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-pill"><span class="flow-num">5</span>每月回報檢視</span>
+      </div>
+
+      <!-- Utility Actions -->
+      <div class="hero-actions">
+        <button type="button" class="btn btn-gold-soft" id="btnLoadDemo">
+          載入示範資料（假設情境）
+        </button>
+        <a class="btn btn-outline" href="https://drive.google.com/file/d/1PmYXoX4wTcqlEo17N09OTIsUvhX1MzI5/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
+          檢視原始懶人包 PDF
+        </a>
+        <a class="btn btn-outline" href="https://drive.google.com/uc?export=download&id=1PmYXoX4wTcqlEo17N09OTIsUvhX1MzI5" target="_blank" rel="noopener noreferrer">
+          下載懶人包 PDF
+        </a>
+        <button type="button" class="btn btn-ghost" id="btnResetAll">
+          清空重填
+        </button>
+        <span class="autosave-status" id="autosaveStatus" aria-live="polite">已自動儲存於本機</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container workspace">
+    <!-- Step Navigation Tabs -->
+    <nav class="step-nav no-print" aria-label="規劃步驟導覽" id="stepNav">
+      <button type="button" class="step-tab active" data-step="goals">
+        <span class="tab-dot"></span>
+        <span class="tab-label"><strong>目標與判準</strong><small>建議先填</small></span>
+      </button>
+      <button type="button" class="step-tab" data-step="time">
+        <span class="tab-dot"></span>
+        <span class="tab-label"><strong>1. 時間</strong><small>每週產能</small></span>
+      </button>
+      <button type="button" class="step-tab" data-step="energy">
+        <span class="tab-dot"></span>
+        <span class="tab-label"><strong>2. 體力</strong><small>排程紅線</small></span>
+      </button>
+      <button type="button" class="step-tab" data-step="network">
+        <span class="tab-dot"></span>
+        <span class="tab-label"><strong>3. 人脈與收入</strong><small>槓桿結構</small></span>
+      </button>
+      <button type="button" class="step-tab" data-step="skills">
+        <span class="tab-dot"></span>
+        <span class="tab-label"><strong>4. 技能</strong><small>變現能力</small></span>
+      </button>
+      <button type="button" class="step-tab" data-step="money">
+        <span class="tab-dot"></span>
+        <span class="tab-label"><strong>5. 金錢</strong><small>硬約束</small></span>
+      </button>
+      <button type="button" class="step-tab" data-step="tracks">
+        <span class="tab-dot"></span>
+        <span class="tab-label"><strong>6. 候選賽道</strong><small>選填</small></span>
+      </button>
+      <button type="button" class="step-tab step-tab-output" data-step="output">
+        <span class="tab-dot"></span>
+        <span class="tab-label"><strong>產生 Prompt</strong><small>複製貼給 AI</small></span>
+      </button>
+    </nav>
+
+    <div class="workspace-grid">
+      <!-- Left Main Column -->
+      <section class="panel-area" id="panelArea">
+        <!-- ================= STEP 0: GOALS ================= -->
+        <article class="step-panel active no-print" data-panel="goals">
+          <div class="panel-header">
+            <span class="step-badge">起點</span>
+            <div>
+              <h2>先立判準，再談機會</h2>
+              <p>盤點之前，先寫下年度收入目標與一句話判準。沒把握的欄位可直接留白，AI 會先從這裡陪你確認。</p>
+            </div>
+          </div>
+
+          <div class="callout-box">
+            <strong>核心判準：這是在增加，還是在減弱我的基本盤？</strong>
+            <p>基本盤是你已經在賺、能持續的收入。目標不是立刻不賣時間，而是讓「<strong>能累積</strong>」（客戶名單、組織、內容、品牌、轉介關係）的占比逐年上升。</p>
+          </div>
+
+          <div class="form-grid two-col">
+            <div class="field">
+              <label for="planYear">規劃年度</label>
+              <input type="text" id="planYear" data-field="planYear" placeholder="例如：2027 年" />
+            </div>
+            <div class="field">
+              <label for="userRole">你的專業領域／目前角色 <span class="opt">選填</span></label>
+              <input type="text" id="userRole" data-field="userRole" placeholder="例如：理財顧問、自由設計師、講師、主管" />
+              <span class="hint">不用填真實姓名或公司機密，方便 AI 貼合語境即可。</span>
+            </div>
+          </div>
+
+          <div class="form-grid two-col">
+            <div class="field">
+              <label for="targetIncome">年度收入目標（元）</label>
+              <div class="input-with-unit">
+                <input type="text" inputmode="numeric" id="targetIncome" data-field="targetIncome" data-numeric="true" placeholder="例如：2000000" />
+                <span class="unit">元</span>
+              </div>
+              <span class="hint" id="targetIncomeHint">可直接輸入數字，系統自動換算萬元。</span>
+            </div>
+            <div class="field">
+              <label for="currentIncome">目前年收入約（元）</label>
+              <div class="input-with-unit">
+                <input type="text" inputmode="numeric" id="currentIncome" data-field="currentIncome" data-numeric="true" placeholder="例如：1200000" />
+                <span class="unit">元</span>
+              </div>
+              <span class="hint" id="currentIncomeHint">只需約略數字或級距，不知道可留白。</span>
+            </div>
+          </div>
+
+          <div class="calc-banner" id="goalGapBanner">
+            <div>
+              <span class="calc-label">自動試算年度收入缺口</span>
+              <strong class="calc-value" id="goalGapValue">待補</strong>
+            </div>
+            <span class="calc-note" id="goalGapNote">填寫目標與目前年收入後，系統會自動換算缺口，協助後續推算成交件數。</span>
+          </div>
+
+          <div class="field">
+            <label>想要的收入型態 <span class="opt">可複選</span></label>
+            <div class="chip-group" id="incomeModelChips">
+              <button type="button" class="chip" data-value="高單價案件">高單價案件</button>
+              <button type="button" class="chip" data-value="延伸分潤／加購收入">延伸分潤／加購收入</button>
+              <button type="button" class="chip" data-value="組織型經常性收入">組織型經常性收入</button>
+              <button type="button" class="chip" data-value="內容／品牌／數位資產">內容／品牌／數位資產</button>
+              <button type="button" class="chip" data-value="演講／授課／教練（活動資產化）">演講／授課／教練</button>
+            </div>
+            <input type="text" id="incomeModelCustom" data-field="incomeModelCustom" class="mt-sm" placeholder="其他補充（例如：顧問訂閱制、自動化產品）" />
+          </div>
+
+          <div class="field">
+            <label for="coreCriterion">我的核心判準（一句話）</label>
+            <input type="text" id="coreCriterion" data-field="coreCriterion" placeholder="例如：不減弱基本盤，新收入要能累積" />
+            <div class="quick-fills">
+              <span class="qf-label">快速套用：</span>
+              <button type="button" class="qf-btn" data-target="coreCriterion" data-value="不減弱基本盤，新收入要能累積">不減弱基本盤，新收入要能累積</button>
+              <button type="button" class="qf-btn" data-target="coreCriterion" data-value="守住家庭與睡眠品質，優先放大既有客戶群價值">守住家庭與睡眠，放大既有客戶</button>
+              <button type="button" class="qf-btn" data-target="coreCriterion" data-value="每項新投入都必須能留下名單、內容或可複製流程">每項投入都要留下資產</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="aiToolPref">你預計貼給哪一個 AI 工具？ <span class="opt">選填</span></label>
+            <select id="aiToolPref" data-field="aiToolPref">
+              <option value="通用 AI Agent（ChatGPT / Claude / Gemini / Muse 等）">不指定／通用 AI Agent</option>
+              <option value="ChatGPT">ChatGPT</option>
+              <option value="Claude">Claude</option>
+              <option value="Gemini">Gemini</option>
+              <option value="Muse">Muse</option>
+              <option value="其他 AI Agent">其他 AI Agent</option>
+            </select>
+          </div>
+
+          <div class="panel-footer">
+            <button type="button" class="btn btn-gold" data-goto="output">先跳去產生 Prompt →</button>
+            <button type="button" class="btn btn-navy" data-goto="time">繼續填寫「1. 時間」→</button>
+          </div>
+        </article>
+
+        <!-- ================= STEP 1: TIME ================= -->
+        <article class="step-panel no-print" data-panel="time">
+          <div class="panel-header">
+            <span class="step-badge">1</span>
+            <div>
+              <h2>第一階段・時間盤點</h2>
+              <p>時間決定你有多少產能。新事業每週裝得下幾小時，先寫清楚（未知請留白）。</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="timeFixed">Q1-1 每週固定行程有哪些？</label>
+            <textarea id="timeFixed" data-field="timeFixed" rows="3" placeholder="寫出例會、課程、家庭時間與時段。例如：週二上午例會、週三晚上運動、週六家庭日"></textarea>
+          </div>
+
+          <div class="form-grid three-col">
+            <div class="field">
+              <label for="timeWeeklyHours">Q1-2 新事業每週上限（小時）</label>
+              <div class="input-with-unit">
+                <input type="text" inputmode="decimal" id="timeWeeklyHours" data-field="timeWeeklyHours" placeholder="例如：6" />
+                <span class="unit">小時</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="timeBlockMinutes">每次可切分模組（分鐘）</label>
+              <div class="input-with-unit">
+                <input type="text" inputmode="numeric" id="timeBlockMinutes" data-field="timeBlockMinutes" placeholder="例如：60" />
+                <span class="unit">分鐘</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="timeSellingRatio">Q1-3「賣時間」收入占比</label>
+              <div class="input-with-unit">
+                <input type="text" inputmode="numeric" id="timeSellingRatio" data-field="timeSellingRatio" placeholder="例如：70" />
+                <span class="unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="timeSlots">可用時段偏好</label>
+            <input type="text" id="timeSlots" data-field="timeSlots" placeholder="例如：週一與週四晚間 20:00–22:00、週日上午 09:00–11:00" />
+          </div>
+
+          <div class="field">
+            <label>Q1-4 最吃時間、收入最低的三件事</label>
+            <div class="stack-inputs">
+              <input type="text" id="timeDrain1" data-field="timeDrain1" placeholder="第 1 件事（例如：沒有轉介潛力的免費諮詢）" />
+              <input type="text" id="timeDrain2" data-field="timeDrain2" placeholder="第 2 件事（例如：手動整理重複報表與行政雜務）" />
+              <input type="text" id="timeDrain3" data-field="timeDrain3" placeholder="第 3 件事（例如：缺乏主題規劃的社群滑手機與零散回訊）" />
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <button type="button" class="btn btn-outline" data-goto="goals">← 上一步</button>
+            <div class="footer-right">
+              <button type="button" class="btn btn-gold-soft" data-goto="output">直接產生 Prompt</button>
+              <button type="button" class="btn btn-navy" data-goto="energy">下一步：體力 →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= STEP 2: ENERGY ================= -->
+        <article class="step-panel no-print" data-panel="energy">
+          <div class="panel-header">
+            <span class="step-badge">2</span>
+            <div>
+              <h2>第一階段・體力盤點</h2>
+              <p>把體力紅線換算成「看得懂的排程門檻」，避免規劃書排出一份你根本撐不住的行程。</p>
+            </div>
+          </div>
+
+          <div class="form-grid two-col">
+            <div class="field">
+              <label for="energySleep">Q2-1 作息時間（睡 / 起）</label>
+              <input type="text" id="energySleep" data-field="energySleep" placeholder="例如：23:30 睡、07:00 起" />
+            </div>
+            <div class="field">
+              <label for="energyPeak">高專注時段與續航力</label>
+              <input type="text" id="energyPeak" data-field="energyPeak" placeholder="例如：08:30–11:30，一次可專注約 90 分鐘" />
+            </div>
+          </div>
+
+          <div class="subcard">
+            <h3>Q2-2 體力紅線換算門檻（可勾選並填入你的數字）</h3>
+            <div class="redline-item">
+              <label class="checkbox-row">
+                <input type="checkbox" id="rlLateNight" data-field="rlLateNight" />
+                <span><strong>熬夜紅線</strong></span>
+              </label>
+              <input type="text" id="rlLateNightDetail" data-field="rlLateNightDetail" placeholder="例：23:30 後睡視為熬夜；隔天早上有固定行程的前一晚 23:00 前入睡，該晚不排新事業工作" />
+            </div>
+            <div class="redline-item">
+              <label class="checkbox-row">
+                <input type="checkbox" id="rlOverbooked" data-field="rlOverbooked" />
+                <span><strong>行程太滿</strong></span>
+              </label>
+              <input type="text" id="rlOverbookedDetail" data-field="rlOverbookedDetail" placeholder="例：一天以一場主要輸出（演講／重要客戶）為上限；演講加聚餐同日，當晚不排工作" />
+            </div>
+            <div class="redline-item">
+              <label class="checkbox-row">
+                <input type="checkbox" id="rlHighLoad" data-field="rlHighLoad" />
+                <span><strong>連續高強度</strong></span>
+              </label>
+              <input type="text" id="rlHighLoadDetail" data-field="rlHighLoadDetail" placeholder="例：高負荷日隔天不排關鍵演講或重要客戶；排工作前先看前後兩天負荷" />
+            </div>
+            <div class="field mt-sm">
+              <label for="rlOther">其他紅線或補充條件</label>
+              <input type="text" id="rlOther" data-field="rlOther" placeholder="例：週日完全保留給家人休息、每月需保留至少一個放空週末" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="energyPhases">Q2-3 未來一年是否有體力分期？</label>
+            <textarea id="energyPhases" data-field="energyPhases" rows="2" placeholder="例：Q2 有重要證照考試，新事業降速；Q3 起全力放量；年底 Q4 旅遊或旺季優先"></textarea>
+          </div>
+
+          <div class="panel-footer">
+            <button type="button" class="btn btn-outline" data-goto="time">← 上一步</button>
+            <div class="footer-right">
+              <button type="button" class="btn btn-gold-soft" data-goto="output">直接產生 Prompt</button>
+              <button type="button" class="btn btn-navy" data-goto="network">下一步：人脈與收入 →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= STEP 3: NETWORK & INCOME ================= -->
+        <article class="step-panel no-print" data-panel="network">
+          <div class="panel-header">
+            <span class="step-badge">3</span>
+            <div>
+              <h2>第一階段・人脈與收入結構</h2>
+              <p>先算清楚既有收入來源與性質（賣時間 vs 能累積），再排序哪個圈子最能放大槓桿。</p>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3>Q3-1 各收入來源每月約多少？</h3>
+              <button type="button" class="btn btn-sm btn-outline" id="btnAddIncomeRow">＋ 新增收入來源</button>
+            </div>
+            <p class="hint mb-sm">只需填寫約略金額，客戶請用代號。系統會自動加總月合計與年化總額。</p>
+
+            <div class="dynamic-table" id="incomeRowsContainer"></div>
+
+            <div class="income-summary-bar" id="incomeSummaryBar">
+              <div><span>月合計</span><strong id="sumMonthly">0 元</strong></div>
+              <div><span>年化估算（×12）</span><strong id="sumAnnual">0 元</strong></div>
+              <div><span>賣時間／能累積占比</span><strong id="sumMix">待補</strong></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="networkCircles">Q3-2 圈子槓桿優先序（由高到低排序）</label>
+            <textarea id="networkCircles" data-field="networkCircles" rows="3" placeholder="例：1. 既有付費客戶群　2. 專業商會／轉介夥伴　3. 社群讀者／演講受眾"></textarea>
+            <span class="hint">可直接用編號快速排序，新賽道會優先考慮共用既有客戶群。</span>
+          </div>
+
+          <div class="field">
+            <label for="networkDormant">Q3-3 未啟動的關鍵人脈 <span class="opt">請用代號</span></label>
+            <input type="text" id="networkDormant" data-field="networkDormant" placeholder="例：會計師合作夥伴 A、企業培訓窗口 B、舊客戶 C 群組" />
+          </div>
+
+          <div class="panel-footer">
+            <button type="button" class="btn btn-outline" data-goto="energy">← 上一步</button>
+            <div class="footer-right">
+              <button type="button" class="btn btn-gold-soft" data-goto="output">直接產生 Prompt</button>
+              <button type="button" class="btn btn-navy" data-goto="skills">下一步：技能 →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= STEP 4: SKILLS ================= -->
+        <article class="step-panel no-print" data-panel="skills">
+          <div class="panel-header">
+            <span class="step-badge">4</span>
+            <div>
+              <h2>第一階段・技能盤點</h2>
+              <p>區分「已經能收錢的技能」與「還在醞釀的興趣」，並提早把考試或進修時間排進季度節奏。</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Q4-1 收錢技能排序（已經能換到錢的技能，依收入或把握度排）</label>
+            <div class="stack-inputs">
+              <input type="text" id="skillPaid1" data-field="skillPaid1" placeholder="第 1 名（例如：高資產客戶一對一顧問診斷）" />
+              <input type="text" id="skillPaid2" data-field="skillPaid2" placeholder="第 2 名（例如：企業主題演講與工作坊帶領）" />
+              <input type="text" id="skillPaid3" data-field="skillPaid3" placeholder="第 3 名（例如：專業知識轉譯與長文寫作）" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="skillUnmonetized">Q4-2 有興趣但還沒變現的能力</label>
+            <textarea id="skillUnmonetized" data-field="skillUnmonetized" rows="2" placeholder="例：AI 自動化工作流教學、短影音腳本製作、數位工具模板"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="skillLearning">Q4-3 未來一年要新增的技能或證照（含期限與每週投入時數）</label>
+            <textarea id="skillLearning" data-field="skillLearning" rows="2" placeholder="例：CFP 證照進修（期限 2027/06，每週需投入約 8 小時）"></textarea>
+            <span class="hint">進修與考試會占用整塊時間，填寫後 AI 會幫你在季度節奏中錯開放量期。</span>
+          </div>
+
+          <div class="panel-footer">
+            <button type="button" class="btn btn-outline" data-goto="network">← 上一步</button>
+            <div class="footer-right">
+              <button type="button" class="btn btn-gold-soft" data-goto="output">直接產生 Prompt</button>
+              <button type="button" class="btn btn-navy" data-goto="money">下一步：金錢 →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= STEP 5: MONEY ================= -->
+        <article class="step-panel no-print" data-panel="money">
+          <div class="panel-header">
+            <span class="step-badge">5</span>
+            <div>
+              <h2>第一階段・金錢硬約束</h2>
+              <p>先定死停損線與預算上限，超過就停，不用情緒加碼。評估賽道時，要先砸大錢的工具直接扣分。</p>
+            </div>
+          </div>
+
+          <div class="form-grid three-col">
+            <div class="field">
+              <label for="moneyFixedExpense">Q5-1 每月固定支出約（元）</label>
+              <div class="input-with-unit">
+                <input type="text" inputmode="numeric" id="moneyFixedExpense" data-field="moneyFixedExpense" data-numeric="true" placeholder="例如：60000" />
+                <span class="unit">元</span>
+              </div>
+              <span class="hint" id="moneyFixedExpenseHint">生活＋必要營運支出</span>
+            </div>
+            <div class="field">
+              <label for="moneyInvestCap">Q5-2 新事業資金投入上限（元）</label>
+              <div class="input-with-unit">
+                <input type="text" inputmode="numeric" id="moneyInvestCap" data-field="moneyInvestCap" data-numeric="true" placeholder="例如：150000" />
+                <span class="unit">元</span>
+              </div>
+              <span class="hint" id="moneyInvestCapHint">年度總預算硬約束</span>
+            </div>
+            <div class="field">
+              <label for="moneyLossCap">Q5-3 試錯虧損容忍上限（元）</label>
+              <div class="input-with-unit">
+                <input type="text" inputmode="numeric" id="moneyLossCap" data-field="moneyLossCap" data-numeric="true" placeholder="例如：50000" />
+                <span class="unit">元</span>
+              </div>
+              <span class="hint" id="moneyLossCapHint">虧到這個數字就停</span>
+            </div>
+          </div>
+
+          <div class="callout-box callout-subtle">
+            <strong>小提醒：沒有把握就留白</strong>
+            <p>如果還不確定實際固定支出或可投入資金上限，直接留白即可。產生的 Prompt 會要求 AI 標示為「待補」，不會自己幫你編預算。</p>
+          </div>
+
+          <div class="field">
+            <label for="moneyNotes">其他財務邊界或現金流備註 <span class="opt">選填</span></label>
+            <input type="text" id="moneyNotes" data-field="moneyNotes" placeholder="例：希望維持至少 6 個月緊急預備金、不動用家庭儲蓄" />
+          </div>
+
+          <div class="panel-footer">
+            <button type="button" class="btn btn-outline" data-goto="skills">← 上一步</button>
+            <div class="footer-right">
+              <button type="button" class="btn btn-gold-soft" data-goto="output">直接產生 Prompt</button>
+              <button type="button" class="btn btn-navy" data-goto="tracks">下一步：候選賽道（選填）→</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= STEP 6: CANDIDATE TRACKS ================= -->
+        <article class="step-panel no-print" data-panel="tracks">
+          <div class="panel-header">
+            <span class="step-badge">6</span>
+            <div>
+              <h2>第二／三階段・候選賽道與已知工具 <span class="opt">選填</span></h2>
+              <p>如果你腦中已經有考慮中的事業、產品或合作方案，可以先寫進來；沒有想法也能留白，讓 AI 根據五項資源幫你提案。</p>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3>候選賽道清單</h3>
+              <button type="button" class="btn btn-sm btn-outline" id="btnAddTrackRow">＋ 新增候選賽道</button>
+            </div>
+            <p class="hint mb-sm">已知的單件收入、利潤率或費用率可填在備註；沒數據請直接留空，AI 會標「待補」。</p>
+            <div id="trackRowsContainer" class="track-list"></div>
+          </div>
+
+          <div class="field">
+            <label for="extraNotes">補充說明／目前最大卡點／特別想請 AI 幫你判斷的問題</label>
+            <textarea id="extraNotes" data-field="extraNotes" rows="3" placeholder="例：我在猶豫要不要花錢拍短影音？或是想先確認兩個合作邀約哪個比較不減弱基本盤？"></textarea>
+          </div>
+
+          <div class="panel-footer">
+            <button type="button" class="btn btn-outline" data-goto="money">← 上一步</button>
+            <button type="button" class="btn btn-gold" data-goto="output">✨ 產生我的專屬 Prompt →</button>
+          </div>
+        </article>
+
+        <!-- ================= STEP 7: OUTPUT CENTER ================= -->
+        <article class="step-panel" data-panel="output">
+          <div class="panel-header no-print">
+            <span class="step-badge badge-gold">完成</span>
+            <div>
+              <h2>複製這段專屬指令，貼給你的 AI Agent</h2>
+              <p>系統已將你填寫的資訊與未填的「待補」項目整理完成。直接按「一鍵複製」，開一個全新的 AI 對話貼上送出即可！</p>
+            </div>
+          </div>
+
+          <!-- Output Subtabs -->
+          <div class="output-subtabs no-print" role="tablist">
+            <button type="button" class="output-tab active" data-outtab="kickoff" role="tab" aria-selected="true">
+              啟動企劃書 Prompt
+            </button>
+            <button type="button" class="output-tab" data-outtab="monthly" role="tab" aria-selected="false">
+              Step 5｜每月檢視 Prompt
+            </button>
+            <button type="button" class="output-tab" data-outtab="worksheet" role="tab" aria-selected="false">
+              一頁式工作表（可列印）
+            </button>
+          </div>
+
+          <!-- OUTTAB 1: KICKOFF PROMPT -->
+          <div class="outtab-panel active no-print" data-outpanel="kickoff">
+            <div class="prompt-options">
+              <div class="opt-group">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="optIncludePdf" checked />
+                  <span>附上懶人包 PDF 下載連結</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="optIncludeWorksheet" checked />
+                  <span>要求最後輸出「一頁式工作表」</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="optIncludeSafety" checked />
+                  <span>附上隱私與法規查證提醒</span>
+                </label>
+              </div>
+              <div class="mode-switch" role="group" aria-label="Prompt 詳細度">
+                <button type="button" class="mode-btn active" data-promptmode="full">完整結構版</button>
+                <button type="button" class="mode-btn" data-promptmode="short">精簡版</button>
+              </div>
+            </div>
+
+            <div class="prompt-stats" id="promptStats"></div>
+
+            <!-- Golden Dashed Prompt Box echoing page 2 of 懶人包使用說明.pdf -->
+            <div class="golden-prompt-box">
+              <div class="prompt-box-header">
+                <span class="prompt-box-pill">複製這一整段，貼給你的 AI</span>
+                <div class="prompt-box-actions">
+                  <button type="button" class="btn btn-sm btn-outline-dark" id="btnDownloadTxt">下載 .txt</button>
+                  <button type="button" class="btn btn-sm btn-navy" id="btnCopyMain">一鍵複製指令</button>
+                </div>
+              </div>
+              <pre class="prompt-preview" id="kickoffPromptText"></pre>
+            </div>
+
+            <!-- Quick launch AI links -->
+            <div class="ai-launch-bar">
+              <span class="launch-label" id="aiLaunchLabel">複製後，開新對話貼上送出：</span>
+              <div class="launch-links">
+                <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="launch-pill" data-ai-pill="ChatGPT">ChatGPT ↗</a>
+                <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" class="launch-pill" data-ai-pill="Claude">Claude ↗</a>
+                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="launch-pill" data-ai-pill="Gemini">Gemini ↗</a>
+              </div>
+            </div>
+
+            <!-- Helpful tips echoing page 2 of PDF -->
+            <div class="tips-grid">
+              <div class="tip-card">
+                <strong>如果 AI 沒照規則走？</strong>
+                <p>如果它直接跳去給建議、或一次問十幾個問題，回它這句話：</p>
+                <div class="rescue-row">
+                  <code>請照指令，一次一批，先從還沒確認的項目開始。</code>
+                  <button type="button" class="btn btn-xs btn-outline" id="btnCopyRescue">複製救場句</button>
+                </div>
+              </div>
+              <div class="tip-card">
+                <strong>備用方案：AI 打不開連結時</strong>
+                <p>先自行下載《個人商業模式規劃懶人包》PDF，把檔案上傳到對話框，指令其餘部分照貼即可。</p>
+                <a class="tip-link" href="https://drive.google.com/uc?export=download&id=1PmYXoX4wTcqlEo17N09OTIsUvhX1MzI5" target="_blank" rel="noopener noreferrer">下載懶人包 PDF（13 頁）→</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- OUTTAB 2: MONTHLY CHECK-IN PROMPT -->
+          <div class="outtab-panel no-print" data-outpanel="monthly">
+            <p class="hint mb-sm">企劃書完成後，每月花 30 分鐘回到<strong>同一個 AI 對話</strong>，填好下面數字並複製送出，請 AI 幫你對照目標更新達成率。</p>
+
+            <div class="form-grid two-col">
+              <div class="field">
+                <label for="mMonth">檢視月份</label>
+                <input type="text" id="mMonth" data-monthly="mMonth" placeholder="例如：2027 年 1 月" />
+              </div>
+              <div class="field">
+                <label for="mIncome">本月實際收入（元）</label>
+                <div class="input-with-unit">
+                  <input type="text" inputmode="numeric" id="mIncome" data-monthly="mIncome" placeholder="例如：145000" />
+                  <span class="unit">元</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="mSources">分來源說明</label>
+              <input type="text" id="mSources" data-monthly="mSources" placeholder="例如：主賽道 10 萬、基礎盤 4.5 萬" />
+            </div>
+
+            <div class="form-grid two-col">
+              <div class="field">
+                <label for="mDealsCount">本月成交件數</label>
+                <div class="input-with-unit">
+                  <input type="text" inputmode="numeric" id="mDealsCount" data-monthly="mDealsCount" placeholder="例如：2" />
+                  <span class="unit">件</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="mDealsAmount">成交金額約（元）</label>
+                <div class="input-with-unit">
+                  <input type="text" inputmode="numeric" id="mDealsAmount" data-monthly="mDealsAmount" placeholder="例如：180000" />
+                  <span class="unit">元</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="mDone">本月完成的重要事項</label>
+              <input type="text" id="mDone" data-monthly="mDone" placeholder="例如：完成管線分級、發出 3 份提案" />
+            </div>
+
+            <div class="field">
+              <label for="mStuck">卡住或沒做到的事</label>
+              <input type="text" id="mStuck" data-monthly="mStuck" placeholder="例如：連續兩週熬夜導致週四沒有執行新事業時段" />
+            </div>
+
+            <div class="form-grid two-col">
+              <div class="field">
+                <label for="mThresholdBreach">時間／體力門檻突破次數與原因 <span class="opt">選填</span></label>
+                <input type="text" id="mThresholdBreach" data-monthly="mThresholdBreach" placeholder="例如：2 次（臨時會議塞滿）" />
+              </div>
+              <div class="field">
+                <label for="mBudgetStatus">資金與試錯是否在硬約束內？ <span class="opt">選填</span></label>
+                <select id="mBudgetStatus" data-monthly="mBudgetStatus">
+                  <option value="">留空／待補</option>
+                  <option value="是，皆在上限內">是，皆在上限內</option>
+                  <option value="接近上限，需留意">接近上限，需留意</option>
+                  <option value="已超過上限，需立即檢討">已超過上限，需立即檢討</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="golden-prompt-box mt-md">
+              <div class="prompt-box-header">
+                <span class="prompt-box-pill">每月複製這一整段，貼給你的 AI</span>
+                <button type="button" class="btn btn-sm btn-navy" id="btnCopyMonthly">複製每月檢視指令</button>
+              </div>
+              <pre class="prompt-preview" id="monthlyPromptText"></pre>
+            </div>
+          </div>
+
+          <!-- OUTTAB 3: ONE-PAGE WORKSHEET -->
+          <div class="outtab-panel" data-outpanel="worksheet">
+            <div class="worksheet-toolbar no-print">
+              <p class="hint">自動帶入你已填寫的資料，未填處標示「待補」。可於 AI 產出企劃書後回來補齊並列印張貼。</p>
+              <button type="button" class="btn btn-sm btn-navy" id="btnPrintWorksheet">列印／另存 PDF</button>
+            </div>
+
+            <div class="worksheet-sheet" id="worksheetSheet">
+              <div class="ws-top-bar"></div>
+              <div class="ws-head">
+                <div>
+                  <span class="ws-eyebrow">個人商業模式規劃懶人包 ・ 一頁式工作表</span>
+                  <h3 id="wsTitle">年度商業模式一頁式結論</h3>
+                </div>
+                <span class="ws-date" id="wsDate"></span>
+              </div>
+              <table class="ws-table" id="worksheetTable">
+                <tbody></tbody>
+              </table>
+              <p class="ws-foot">填完貼在看得到的地方。每月檢視時對照這一頁，只調整一件事。｜本表為通用規劃工具，文中數字由使用者自行填入，法規／稅務／合約決策請洽合格專業人士。</p>
+            </div>
+          </div>
+
+          <div class="panel-footer no-print">
+            <button type="button" class="btn btn-outline" data-goto="tracks">← 返回修改候選賽道</button>
+            <button type="button" class="btn btn-gold" id="btnCopyMainBottom">一鍵複製啟動 Prompt</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Right Sticky Summary Sidebar -->
+      <aside class="sidebar no-print" aria-label="即時規劃摘要">
+        <div class="sidebar-card">
+          <div class="sidebar-head">
+            <h3>即時規劃摘要</h3>
+            <span class="progress-badge" id="completionBadge">0 / 7 區</span>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+          </div>
+
+          <dl class="summary-list">
+            <div>
+              <dt>年度目標</dt>
+              <dd id="sbTarget">待補</dd>
+            </div>
+            <div>
+              <dt>目前年收入</dt>
+              <dd id="sbCurrent">待補</dd>
+            </div>
+            <div class="highlight-row">
+              <dt>目標缺口</dt>
+              <dd id="sbGap">待補</dd>
+            </div>
+            <div>
+              <dt>每週新事業上限</dt>
+              <dd id="sbHours">待補</dd>
+            </div>
+            <div>
+              <dt>資金／試錯上限</dt>
+              <dd id="sbBudget">待補</dd>
+            </div>
+            <div>
+              <dt>候選賽道數</dt>
+              <dd id="sbTracks">尚未填寫</dd>
+            </div>
+          </dl>
+
+          <p class="sidebar-note">
+            不用全部填完也能產生！未填欄位會自動標示「<strong>待補</strong>」，交由 AI 分批引導你完成。
+          </p>
+
+          <div class="sidebar-actions">
+            <button type="button" class="btn btn-gold btn-block" data-goto="output">查看專屬 Prompt →</button>
+            <button type="button" class="btn btn-navy btn-block" id="btnCopySidebar">一鍵複製 Prompt</button>
+          </div>
+        </div>
+
+        <div class="sidebar-card sidebar-reminder">
+          <h4>隱私與使用小提醒</h4>
+          <ul>
+            <li>不要填入身分證字號、銀行帳號、密碼。</li>
+            <li>客戶與合作對象請用代號（如「客戶 A」）。</li>
+            <li>AI 給的法規、稅務資訊請以官方或專業人士意見為準。</li>
+            <li>一次做一項，進度會自動存於此裝置瀏覽器。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="mobile-sticky-bar no-print" aria-label="快捷操作">
+    <div class="msb-info">
+      <span id="msbProgress">0 / 7 區已填</span>
+      <strong id="msbGap">缺口：待補</strong>
+    </div>
+    <div class="msb-actions">
+      <button type="button" class="btn btn-sm btn-gold" data-goto="output">產生 Prompt</button>
+      <button type="button" class="btn btn-sm btn-navy" id="btnCopyMobile">複製</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer no-print">
+    <div class="container">
+      <p>
+        本工具依據《個人商業模式規劃懶人包》（三階段盤點法）與《懶人包使用說明》製作。
+        <br class="hide-sm" />
+        純前端運作、不蒐集任何個人資料，示範數字皆為假設情境，不構成任何投資或稅務建議。
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
