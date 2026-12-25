@@ -18,7 +18,8 @@
 
 ## 參考資料
 
-- 基準文件：《個人商業模式規劃懶人包》PDF（[檢視](https://drive.google.com/file/d/1PmYXoX4wTcqlEo17N09OTIsUvhX1MzI5/view?usp=drivesdk) ｜ [直接下載](https://drive.google.com/uc?export=download&id=1PmYXoX4wTcqlEo17N09OTIsUvhX1MzI5)）
+- 純文字版（供 AI Agent 直讀，無跳轉）：[kit.md](https://garfiwang.github.io/business-model-kit/kit.md)
+- 原版排版 PDF（直連下載，備用）：[kit.pdf](https://garfiwang.github.io/business-model-kit/kit.pdf)
 - 輔助心法：《開始的 15% 決定後面的 85%》、《財富五大元素》、《個人財富戰略》
 
 ## 隱私與提醒
