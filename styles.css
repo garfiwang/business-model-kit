@@ -421,7 +421,7 @@ body {
   margin-bottom: 20px;
   font-size: 0.89rem;
 }
-.callout-box strong {
+.callout-box > strong {
   color: var(--navy);
   display: block;
   margin-bottom: 3px;
@@ -821,13 +821,13 @@ select:focus {
 .toggle-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
+  gap: 5px;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--text);
   background: #F8FAFC;
   border: 1px solid var(--border-strong);
-  padding: 5px 10px;
+  padding: 5px 9px;
   border-radius: 999px;
   margin: 0;
   cursor: pointer;

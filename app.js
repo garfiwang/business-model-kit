@@ -843,7 +843,7 @@
       ["核心判準", trimVal(state.coreCriterion)],
       ["時間結論", timeParts.join("｜")],
       ["體力門檻", energyParts.join("｜")],
-      ["人脈槓桿前兩名", trimVal(state.networkCircles).replace(/\n+/g, "；")],
+      ["人脈槓桿前兩名", trimVal(state.networkCircles).split(/\n+/).map((s) => s.trim()).filter(Boolean).slice(0, 2).join("；")],
       ["收錢技能前三名", paidSkills.map((s, i) => `${i + 1}. ${s}`).join("、")],
       ["金錢硬約束", moneyParts.join("｜")],
       ["主賽道（單件×件數）", findTrackByRole("主賽道")],
@@ -964,7 +964,7 @@
     const statsEl = document.getElementById("promptStats");
     if (statsEl) {
       statsEl.innerHTML = `
-        <span class="stat-tag">已整合 ${kickoff.knownCount} 區已知資訊</span>
+        <span class="stat-tag">已整合 ${kickoff.knownCount} 項已知資訊</span>
         <span class="stat-tag pending">${kickoff.pendingCount > 0 ? `保留 ${kickoff.pendingCount} 項「待補」交由 AI 分批詢問` : "全部區塊皆已填寫初稿"}</span>
         <span class="stat-tag">約 ${kickoff.text.length} 字</span>
       `;
