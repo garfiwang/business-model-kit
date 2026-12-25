@@ -122,6 +122,110 @@ body {
   color: #334155;
 }
 
+/* Why & Outcome Value Strip */
+.value-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.value-card {
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy);
+  background: #F8FAFC;
+}
+
+.value-what {
+  border-left-color: var(--gold);
+  border-color: var(--gold-border);
+  background: var(--gold-soft);
+}
+
+.value-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.value-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+  background: var(--navy);
+  padding: 2px 8px;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+
+.value-tag-gold {
+  background: var(--gold-dark);
+}
+
+.value-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.value-lead {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  color: #1E293B;
+  line-height: 1.55;
+}
+
+.value-list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.83rem;
+  color: #334155;
+  line-height: 1.55;
+}
+
+.value-list strong {
+  color: var(--navy);
+}
+
+.value-fit {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.outcome-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.outcome-item {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #EAD8A4;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.outcome-item strong {
+  display: block;
+  color: var(--navy);
+  font-size: 0.84rem;
+  margin-bottom: 3px;
+}
+
 /* 5-Step Flow Strip */
 .flow-strip {
   display: flex;
@@ -1261,6 +1365,7 @@ select:focus {
 }
 
 @media (max-width: 860px) {
+  .value-strip,
   .workspace-grid {
     grid-template-columns: 1fr;
   }
@@ -1330,6 +1435,7 @@ select:focus {
   .three-col,
   .tips-grid,
   .track-grid,
+  .outcome-grid,
   .income-summary-bar {
     grid-template-columns: 1fr;
   }
